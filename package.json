@@ -1,0 +1,35 @@
+{
+  "name": "redline",
+  "version": "0.1.0",
+  "description": "Point at your running website, describe the fix in plain words, and Redline edits the real source.",
+  "type": "module",
+  "bin": {
+    "redline": "./dist/bin/redline.js"
+  },
+  "scripts": {
+    "dev": "tsx bin/redline.ts",
+    "start": "tsx bin/redline.ts",
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "keywords": [
+    "dev-tool",
+    "ai",
+    "frontend",
+    "visual-editing",
+    "cool-code"
+  ],
+  "author": "Rushikesh Ghotekar",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.68.0"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.2",
+    "typescript": "^5.6.3",
+    "@types/node": "^22.9.0"
+  }
+}

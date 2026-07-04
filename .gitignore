@@ -1,0 +1,23 @@
+# dependencies
+node_modules/
+
+# build output
+dist/
+
+# Redline runtime state (per-project fix snapshots)
+.redline/
+
+# env
+.env
+.env.local
+
+# logs
+*.log
+npm-debug.log*
+
+# os
+.DS_Store
+
+# sample app installs
+samples/**/node_modules/
+samples/**/dist/
