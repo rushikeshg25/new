@@ -42,6 +42,10 @@ export function proxyHttp(
       // Relax CSP so our injected inline/module script is allowed to run.
       delete headers["content-security-policy"];
       delete headers["content-security-policy-report-only"];
+      // Keep redirects on the proxy: strip the upstream origin from Location.
+      if (typeof headers.location === "string" && headers.location.startsWith(upstream)) {
+        headers.location = headers.location.slice(upstream.length) || "/";
+      }
 
       if (isHtml(type)) {
         // Buffer HTML so we can inject before serving.
