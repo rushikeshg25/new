@@ -1,7 +1,7 @@
 // The Redline HTTP server: serves the overlay assets, handles fix/undo, and
 // otherwise serves the target site (static files or a reverse proxy).
 
-import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
+import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
@@ -14,7 +14,7 @@ import { undoLast } from "./snapshot.js";
 
 const OVERLAY_DIR = join(dirname(fileURLToPath(import.meta.url)), "..", "overlay");
 
-export function startServer(config: RedlineConfig, backend: Backend): Promise<void> {
+export function startServer(config: RedlineConfig, backend: Backend): Promise<Server> {
   const server = createServer((req, res) => handle(req, res, config, backend));
 
   // Proxy HMR/WebSocket upgrades straight through to the upstream dev server.
@@ -27,7 +27,7 @@ export function startServer(config: RedlineConfig, backend: Backend): Promise<vo
   });
 
   return new Promise((resolve) => {
-    server.listen(config.port, () => resolve());
+    server.listen(config.port, () => resolve(server));
   });
 }
 
