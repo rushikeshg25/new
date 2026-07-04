@@ -72,8 +72,13 @@
     capture.hidden = !on;
     toggle.classList.toggle("rl-on", on);
     toggle.setAttribute("aria-pressed", String(on));
+    if (on && !hintShown) {
+      hintShown = true;
+      showToast("Draw a box over any element, then describe the fix.", "hint");
+    }
     if (!on) clearSelection();
   }
+  let hintShown = false;
   toggle.addEventListener("click", () => setActive(!active));
   document.addEventListener("keydown", (e) => {
     if (e.altKey && (e.key === "r" || e.key === "R")) {
