@@ -124,7 +124,10 @@
     const stack = document.elementsFromPoint(cx, cy).filter((el) => !host.contains(el));
     capture.style.pointerEvents = "";
     let target = stack[0];
-    if (!target) return clearSelection();
+    // A click on empty space (body/html) dismisses instead of selecting the page.
+    if (!target || target === document.body || target === document.documentElement) {
+      return clearSelection();
+    }
 
     // Climb to the smallest ancestor that fully contains the drawn box.
     if (rect.w > 4 && rect.h > 4) {
