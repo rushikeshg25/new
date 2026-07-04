@@ -57,6 +57,9 @@ async function main(): Promise<void> {
   console.log(`\n  Redline is watching ${target}`);
   console.log(`  Open  →  http://localhost:${config.port}`);
   console.log(`  Fix engine: ${backend === "coolcode" ? "cool-code" : "Claude API"}\n`);
+  if (backend === "anthropic" && !process.env.ANTHROPIC_API_KEY) {
+    console.log("  Note: set ANTHROPIC_API_KEY before applying a fix.\n");
+  }
   console.log("  Select an element, describe the fix, and it edits your source.\n");
 }
 
