@@ -22,20 +22,20 @@
     <div class="rl-capture" hidden></div>
     <div class="rl-box" hidden><div class="rl-readout"></div><div class="rl-scan"></div></div>
     <div class="rl-panel">
-      <button class="rl-toggle" title="Toggle selection (⌥R)">
+      <button class="rl-toggle" aria-pressed="false" title="Toggle selection (⌥R)">
         <span class="rl-dot"></span><span class="rl-label">Redline</span>
       </button>
-      <button class="rl-undo" title="Undo last fix" hidden>Undo</button>
+      <button class="rl-undo" aria-label="Undo last fix" title="Undo last fix" hidden>Undo</button>
     </div>
-    <form class="rl-prompt" hidden>
+    <form class="rl-prompt" aria-label="Describe the fix" hidden>
       <div class="rl-prompt-head"><span class="rl-target"></span></div>
-      <textarea class="rl-input" rows="2" placeholder="Describe the fix — e.g. make this bigger and blue"></textarea>
+      <textarea class="rl-input" rows="2" aria-label="Fix description" placeholder="Describe the fix — e.g. make this bigger and blue"></textarea>
       <div class="rl-prompt-actions">
         <span class="rl-hint">Enter to fix · Esc to cancel</span>
         <button type="submit" class="rl-fix">Fix this</button>
       </div>
     </form>
-    <div class="rl-toast" hidden></div>
+    <div class="rl-toast" role="status" aria-live="polite" hidden></div>
   `;
 
   const $ = (sel) => root.querySelector(sel);
@@ -51,8 +51,19 @@
 
   let active = false;
   let dragging = false;
+  let busy = false; // a fix or undo is in flight
   let start = null;
   let selection = null; // { element, anchor, rect }
+  const fixBtn = $(".rl-fix");
+
+  // Show which fix engine is active in the toggle tooltip.
+  fetch("/__redline/config")
+    .then((r) => r.json())
+    .then((cfg) => {
+      const label = cfg.backend === "coolcode" ? "cool-code" : "Claude API";
+      toggle.title = `Redline · ${label} · ⌥R to select`;
+    })
+    .catch(() => {});
 
   // ---- activation ----------------------------------------------------------
   function setActive(on) {
@@ -60,6 +71,7 @@
     host.style.pointerEvents = on ? "auto" : "none";
     capture.hidden = !on;
     toggle.classList.toggle("rl-on", on);
+    toggle.setAttribute("aria-pressed", String(on));
     if (!on) clearSelection();
   }
   toggle.addEventListener("click", () => setActive(!active));
@@ -177,6 +189,9 @@
 
   // ---- submit + working state ---------------------------------------------
   async function submitFix(prompt, anchor) {
+    if (busy) return;
+    busy = true;
+    fixBtn.disabled = true;
     hidePrompt();
     box.classList.add("rl-working");
     showToast("Fixing…", "working");
@@ -199,15 +214,24 @@
     } catch (err) {
       box.classList.remove("rl-working");
       showToast("Redline couldn't reach the server.", "error");
+    } finally {
+      busy = false;
+      fixBtn.disabled = false;
     }
   }
 
   undoBtn.addEventListener("click", async () => {
-    showToast("Undoing…", "working");
-    const res = await fetch("/__redline/undo", { method: "POST" });
-    const data = await res.json();
-    showToast(data.ok ? "Reverted the last fix." : data.error || "Nothing to undo.", data.ok ? "ok" : "error");
-    if (data.ok) undoBtn.hidden = true;
+    if (busy) return;
+    busy = true;
+    try {
+      showToast("Undoing…", "working");
+      const res = await fetch("/__redline/undo", { method: "POST" });
+      const data = await res.json();
+      showToast(data.ok ? "Reverted the last fix." : data.error || "Nothing to undo.", data.ok ? "ok" : "error");
+      if (data.ok) undoBtn.hidden = true;
+    } finally {
+      busy = false;
+    }
   });
 
   let toastTimer;
